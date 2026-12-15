@@ -1,0 +1,14 @@
+# build output
+_site/
+release/
+data/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# editors / os
+.DS_Store
+.idea/
+.vscode/

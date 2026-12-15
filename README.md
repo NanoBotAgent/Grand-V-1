@@ -47,6 +47,10 @@ The deployment needs a public repository. Pages on a private repository needs a 
 Pages support, so the first attempt in the private mirror `NanoBotAgent/grand-v` was rejected and
 the work moved to this public fork.
 
+The Pages site has to exist before anything can be deployed to it, and creating it needs an admin.
+Set `Settings`, `Pages`, `Build and deployment`, `Source` to `GitHub Actions` once, see
+`docs/PAGES.md` for the details and for the alternative with a personal access token.
+
 ## Hosting the game data
 
 The data folder has to look like this:

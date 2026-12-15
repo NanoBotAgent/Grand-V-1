@@ -29,20 +29,20 @@ Done:
 - The cross-origin isolation service worker is vendored, since Pages can not send COOP and COEP
   and the engine needs `SharedArrayBuffer`.
 - The deployment workflow downloads, verifies, patches and deploys.
+- The Pages site exists and the deployment is live at `https://nanobotagent.github.io/Grand-V-1/`.
+  Run `49664847535` (commit `f8fdd662`) passed every step and deployed the site.
+- The live site is verified: the landing page, the play page and the service worker return `200`,
+  the engine is served as `application/wasm` with the full 95,868,954 bytes, the loader and the
+  engine read the data manifest from the configurable data base, and no absolute `/b/<build id>`
+  path is left in the runtime JavaScript.
 
 Open:
 
 - The game data is not hosted yet. It has to come from the user's own legally obtained copy of the
   game, about 21 GB, uploaded to a host that supports range requests.
-- The Pages site does not exist yet, and the workflow can not create it on its own. Creating a
-  Pages site needs a token with repository admin rights, and the workflow `GITHUB_TOKEN` is refused
-  with `403 Resource not accessible by integration` by `POST /repos/NanoBotAgent/Grand-V-1/pages`
-  (run `49654298153`, commit `dac5c9e`). An admin has to set `Settings`, `Pages`,
-  `Build and deployment`, `Source` to `GitHub Actions` once, or store a personal access token with
-  the `repo` scope as the `PAGES_TOKEN` repository secret. The workflow now reports the status code
-  and the response body of that call in the job summary and in an error annotation.
-- The Pages site is not verified live yet. The first deployment in the public fork has to confirm that
-  the engine loads from the sub path and that the data base can be pointed at an external host.
+- The browser has not been driven end to end yet, because there is no data host to point it at.
+  The engine boot sequence, the shader loading and the range request handling are still unproven in
+  a real browser.
 - The native launcher of Grand-V is not included. The upstream repository ships a Rust launcher
   that needs a local HTTP server with range support and an optional multiplayer relay, so it
   cannot be served from Pages. `launcher/README.md` explains the situation.
@@ -61,6 +61,21 @@ Open:
 - A public Hugging Face dataset works as a data host: the CDN answers range requests and sends
   `Access-Control-Allow-Origin: *`. A private dataset does not, because a browser can not sign in
   to it.
+
+## What went wrong on the way
+
+- `scripts/fetch-client.sh` wrote its progress messages to stdout. The workflow captures stdout and
+  writes it to `GITHUB_ENV`, which only accepts `KEY=VALUE` lines, so GitHub rejected the whole
+  file and the step failed. The progress now goes to stderr and only the release path stays on
+  stdout.
+- `POST /repos/NanoBotAgent/Grand-V-1/pages` with the workflow `GITHUB_TOKEN` is refused with
+  `403 Resource not accessible by integration`. The site has to be created once by an admin through
+  `Settings`, `Pages`, `Build and deployment`, `Source` to `GitHub Actions`, or with a personal
+  access token with the `repo` scope stored as the `PAGES_TOKEN` repository secret. That happened
+  on 2026-12-15 and the deployment works from there.
+- The unauthenticated `GET /repos/<owner>/<repo>/pages` endpoint answers `404` even for
+  repositories that have Pages enabled, so `has_pages` in the repository metadata is the signal to
+  trust, not that endpoint.
 
 ## Next steps
 

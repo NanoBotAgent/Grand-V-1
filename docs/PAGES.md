@@ -5,12 +5,16 @@
 `.github/workflows/pages.yml` runs on every push to `main`:
 
 1. Checks out the repository.
-2. Enables Pages for the repository through the REST API, if that has not happened yet.
-3. Configures Pages.
-4. Downloads the pinned client release and verifies its SHA-256 checksum.
-5. Runs `scripts/patch-client.py` to assemble `_site`.
-6. Copies the static pages from `site/` over the assembled site.
-7. Uploads `_site` as the Pages artifact and deploys it.
+2. Downloads the pinned client release and verifies its SHA-256 checksum.
+3. Runs `scripts/patch-client.py` to assemble `_site`.
+4. Copies the static pages from `site/` over the assembled site.
+5. Checks that the engine and the loader read the data manifest from the configurable data base.
+6. Enables Pages for the repository through the REST API, if that has not happened yet.
+7. Configures Pages.
+8. Uploads `_site` as the Pages artifact and deploys it.
+
+The assembly runs before the Pages site is touched on purpose. A broken client release must fail
+the run with a clear message, not with a Pages error that hides it.
 
 ## Enabling Pages
 
@@ -31,6 +35,9 @@ There are two ways to get the site created, and both need admin rights on the re
 The workflow writes the status code and the response body of the API call to the job summary and to
 an error annotation, so a failing run states what the API answered instead of only going red.
 
+For this repository the site was created through the repository settings on 2026-12-15 and the
+deployment runs green since, in run `49664847535`.
+
 ## Action versions
 
 | Action | Version |
@@ -42,6 +49,13 @@ an error annotation, so a failing run states what the API answered instead of on
 | actions/deploy-pages | v5 |
 
 All of them run on Node 24.
+
+## Scripts that write to GITHUB_ENV
+
+`scripts/fetch-client.sh` prints only the release directory on stdout. The workflow captures that
+output and writes it to `GITHUB_ENV`, and that file accepts `KEY=VALUE` lines only. Progress
+messages go to stderr. When the script printed them on stdout as well, GitHub rejected the whole
+environment file and the step failed with a confusing error about the format of the file.
 
 ## Pages limits
 

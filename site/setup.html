@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand-V Web - data source setup</title>
+<meta name="description" content="Point the Grand-V Web client at the host that serves your game data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #020617; --card: rgba(15, 23, 42, .5); --border: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --accent: #34d399; --accent-strong: #10b981; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: 'Manrope', system-ui, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .orb { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .3; pointer-events: none; z-index: 0; }
+  .orb-a { width: 420px; height: 420px; background: #059669; top: -150px; right: -120px; }
+  .wrap { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -.02em; font-size: 1.05rem; }
+  .brand img { width: 28px; height: 28px; }
+  nav { display: flex; gap: 6px; }
+  nav a { color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 500; padding: 8px 14px; border-radius: 999px; border: 1px solid transparent; transition: .18s ease; }
+  nav a:hover { color: var(--text); background: rgba(30, 41, 59, .55); border-color: var(--border); }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.9rem, 4.5vw, 2.7rem); letter-spacing: -.03em; margin: 34px 0 10px; }
+  .lede { color: var(--muted); max-width: 660px; margin: 0 0 28px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 26px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); margin-bottom: 18px; }
+  .card h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.08rem; margin: 0 0 14px; }
+  label { display: block; font-size: .88rem; color: var(--muted); margin: 0 0 8px; }
+  input[type=text] {
+    width: 100%; background: rgba(2, 6, 23, .7); border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 13px 15px; font-family: 'JetBrains Mono', monospace; font-size: .88rem; outline: none; transition: .18s ease;
+  }
+  input[type=text]:focus { border-color: var(--accent-strong); box-shadow: 0 0 0 3px rgba(16, 185, 129, .12); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: .92rem; padding: 11px 20px; border-radius: 11px; transition: .18s ease; border: 1px solid var(--border); background: rgba(15, 23, 42, .55); color: var(--text); cursor: pointer; font-family: inherit; }
+  .btn:hover { transform: translateY(-1px); border-color: #334155; }
+  .btn-primary { background: linear-gradient(120deg, var(--accent-strong), #22d3ee); color: #04110d; border-color: transparent; }
+  .btn[disabled] { opacity: .5; cursor: progress; transform: none; }
+  .result { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: rgba(2, 6, 23, .55); font-family: 'JetBrains Mono', monospace; font-size: .82rem; white-space: pre-wrap; color: var(--muted); }
+  .result.ok { color: var(--accent); border-color: rgba(16, 185, 129, .35); }
+  .result.bad { color: #f87171; border-color: rgba(248, 113, 113, .35); }
+  .hint { font-size: .86rem; color: var(--muted); }
+  .hint code, code { font-family: 'JetBrains Mono', monospace; font-size: .82rem; background: rgba(15, 23, 42, .8); border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; }
+  .hint a { color: var(--accent); text-decoration: none; }
+  .hint a:hover { text-decoration: underline; }
+  ul.steps { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: .92rem; }
+  ul.steps li { margin-bottom: 7px; }
+  footer { border-top: 1px solid var(--border); padding: 24px 0 44px; color: var(--muted); font-size: .86rem; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="orb orb-a"></div>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="assets/logo.svg" alt="">Grand-V Web</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="play/">Play</a>
+      <a href="setup.html">Data setup</a>
+      <a href="help.html">Help</a>
+    </nav>
+  </header>
+
+  <h1>Point the client at your game data</h1>
+  <p class="lede">
+    The engine is served from this site. The game data is about 21&nbsp;GB and is not published here:
+    the client reads it from a host you choose, using plain HTTP range requests. The value is stored in
+    this browser only, so nothing leaves your machine.
+  </p>
+
+  <div class="card">
+    <h2>Data base URL</h2>
+    <label for="base">The folder that contains <code>manifest.json</code> and the game files</label>
+    <input id="base" type="text" spellcheck="false" autocomplete="off"
+           placeholder="https://huggingface.co/datasets/<you>/<dataset>/resolve/main/">
+    <div class="row">
+      <button class="btn" id="test">Test connection</button>
+      <button class="btn btn-primary" id="save">Save and launch</button>
+      <button class="btn" id="clear">Clear saved value</button>
+    </div>
+    <div class="result" id="out">No test run yet.</div>
+  </div>
+
+  <div class="card">
+    <h2>What the host has to serve</h2>
+    <ul class="steps">
+      <li><code>GET manifest.json</code> &rarr; <code>{"version": "...", "files": [["path", size], ...]}</code></li>
+      <li>Range requests for every file in that manifest, for example <code>GET x64/...rpf</code> with <code>Range: bytes=0-1048575</code></li>
+      <li>CORS headers (<code>Access-Control-Allow-Origin: *</code>), because the page is served from a different host</li>
+      <li>Optionally <code>bootset.json</code> and <code>bootset_low.json</code>, which make the first load noticeably faster</li>
+    </ul>
+    <p class="hint" style="margin-top:14px">
+      The upstream server also exposes a <code>POST /data/batch</code> endpoint that packs many small
+      reads into one request. It is an optimisation: without it the client falls back to individual
+      range requests, which is slower but works.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Quick hosts</h2>
+    <ul class="steps">
+      <li><strong>Hugging Face dataset</strong> &rarr; upload the data folder to a dataset repo, then use <code>https://huggingface.co/datasets/<you>/<dataset>/resolve/main/</code> as the base. Public datasets only, since a browser cannot sign in.</li>
+      <li><strong>Cloudflare R2 + Worker</strong> &rarr; private bucket, Worker adds CORS and streams range requests. Needs a Cloudflare account.</li>
+      <li><strong>Your own machine</strong> &rarr; run the upstream <code>serve_local.py</code> from the client release and point at <code>http://<lan-ip>:8000/data/</code>.</li>
+    </ul>
+    <p class="hint" style="margin-top:14px">Longer instructions, including the exact upload steps: <a href="help.html">Help</a>.</p>
+  </div>
+
+  <footer>
+    <span>Grand-V Web &middot; settings stay in this browser</span>
+    <span><a href="index.html">Home</a> &middot; <a href="help.html">Help</a> &middot; <a href="play/">Play</a></span>
+  </footer>
+</div>
+<script>
+  var KEY = 'grandv.dataBase';
+  var input = document.getElementById('base');
+  var out = document.getElementById('out');
+  var testBtn = document.getElementById('test');
+  var saveBtn = document.getElementById('save');
+  var clearBtn = document.getElementById('clear');
+
+  function read() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function write(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+  input.value = read();
+  if (input.value) out.textContent = 'Saved: ' + input.value + '\nRun a test to check the host.';
+
+  function normalise(v) {
+    v = (v || '').trim();
+    if (!v) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    if (!/\/$/.test(v)) v += '/';
+    return v;
+  }
+
+  testBtn.addEventListener('click', function () {
+    var base = normalise(input.value);
+    if (!base) { out.className = 'result bad'; out.textContent = 'Enter a URL first.'; return; }
+    testBtn.disabled = true;
+    out.className = 'result';
+    out.textContent = 'Testing ' + base + ' ...';
+    var lines = [];
+    fetch(base + 'manifest.json', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('manifest.json returned HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (manifest) {
+        var files = manifest.files || [];
+        var bytes = 0;
+        for (var i = 0; i < files.length; i++) bytes += Number(files[i][1]) || 0;
+        lines.push('manifest.json  OK');
+        lines.push('version       ' + (manifest.version || '(none)'));
+        lines.push('files         ' + files.length);
+        lines.push('total size    ' + (bytes / 1024 / 1024 / 1024).toFixed(2) + ' GiB');
+        if (!files.length) throw new Error('the manifest has no files');
+        var path = files[0][0];
+        return fetch(base + path, { headers: { Range: 'bytes=0-1023' } }).then(function (r2) {
+          var range = r2.headers.get('content-range');
+          lines.push('range request ' + (r2.status === 206 ? 'OK (206)' : r2.status === 200 ? 'answered with 200, no ranges' : 'HTTP ' + r2.status));
+          if (range) lines.push('content-range ' + range);
+          lines.push('first file    ' + path);
+          out.className = 'result ok';
+          out.textContent = lines.join('\n');
+        });
+      })
+      .catch(function (err) {
+        out.className = 'result bad';
+        out.textContent = lines.join('\n') + '\nFAILED: ' + err.message +
+          '\n\nThe host must allow cross-origin reads (Access-Control-Allow-Origin) and answer range requests.';
+      })
+      .finally(function () { testBtn.disabled = false; });
+  });
+
+  saveBtn.addEventListener('click', function () {
+    var base = normalise(input.value);
+    if (!base) { out.className = 'result bad'; out.textContent = 'Enter a URL first.'; return; }
+    write(base);
+    location.href = 'play/?data=' + encodeURIComponent(base);
+  });
+
+  clearBtn.addEventListener('click', function () {
+    write('');
+    input.value = '';
+    out.className = 'result';
+    out.textContent = 'Saved value cleared.';
+  });
+</script>
+</body>
+</html>

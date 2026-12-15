@@ -27,6 +27,27 @@ jobs:
         with:
           node-version: 24
 
+      - name: Fetch client release
+        run: |
+          chmod +x scripts/fetch-client.sh
+          echo "RELEASE_DIR=$(scripts/fetch-client.sh)" >> "$GITHUB_ENV"
+
+      # The site is assembled before the Pages site is touched: the artifact
+      # has to be known to be good even while the site can not be enabled yet.
+      - name: Assemble site
+        run: |
+          python3 scripts/patch-client.py --release-dir "${RELEASE_DIR}" --site _site
+          cp -R site/. _site/
+          echo "site size: $(du -sh _site | cut -f1)"
+          test -f _site/index.html
+          test -f _site/play/index.html
+          test -f _site/coi-serviceworker.js
+          test -f _site/b/55f0736a75/game.wasm
+          # The game data is hosted separately: the engine has to read its
+          # manifest from the data base and not from the site root.
+          grep -q 'Module\["dataBase"\]' _site/b/55f0736a75/game.js
+          grep -q 'dataBase: m.dataBase' _site/b/55f0736a75/loader.js
+
       # The Pages site has to exist before "Configure Pages" can run. Creating
       # it through the REST API needs a token that is allowed to administer
       # the repository: the workflow GITHUB_TOKEN can only manage an existing
@@ -102,21 +123,6 @@ jobs:
         uses: actions/configure-pages@v6
         with:
           token: ${{ secrets.PAGES_TOKEN || secrets.GITHUB_TOKEN }}
-
-      - name: Fetch client release
-        run: |
-          chmod +x scripts/fetch-client.sh
-          echo "RELEASE_DIR=$(scripts/fetch-client.sh)" >> "$GITHUB_ENV"
-
-      - name: Assemble site
-        run: |
-          python3 scripts/patch-client.py --release-dir "${RELEASE_DIR}" --site _site
-          cp -R site/. _site/
-          echo "site size: $(du -sh _site | cut -f1)"
-          test -f _site/index.html
-          test -f _site/play/index.html
-          test -f _site/coi-serviceworker.js
-          test -f _site/b/55f0736a75/game.wasm
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

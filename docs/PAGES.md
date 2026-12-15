@@ -12,6 +12,25 @@
 6. Copies the static pages from `site/` over the assembled site.
 7. Uploads `_site` as the Pages artifact and deploys it.
 
+## Enabling Pages
+
+The workflow creates the Pages site through the REST API, but that call needs a token that is
+allowed to administer the repository. The workflow's own `GITHUB_TOKEN` cannot do it: the API
+answers `403 Resource not accessible by integration` (run `49654298153`, commit `dac5c9e`). The
+`pages: write` permission covers everything after the site exists, but not the creation of the site.
+
+There are two ways to get the site created, and both need admin rights on the repository:
+
+1. The repository settings. Open `Settings`, then `Pages`, then set `Build and deployment` to
+   `Source: GitHub Actions`. That creates the site, the workflow picks it up on the next run and the
+   API call then answers `409` with an existing site, which the workflow accepts.
+2. A personal access token. Create one with the `repo` scope, store it as the repository secret
+   `PAGES_TOKEN` and run the workflow again. The workflow then creates the site itself. A token in a
+   secret is still a credential in the repository and has to be rotated afterwards.
+
+The workflow writes the status code and the response body of the API call to the job summary and to
+an error annotation, so a failing run states what the API answered instead of only going red.
+
 ## Action versions
 
 | Action | Version |

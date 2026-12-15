@@ -57,7 +57,7 @@ The CDN answers range requests and sends `Access-Control-Allow-Origin: *`, so no
 be configured. Query strings survive the redirect, so a version query can be used to bust caches.
 
 The dataset has to be public. A browser can not sign in to a private dataset, and a token in the
-page would leak it to every visitor.
+page would leak to every visitor.
 
 ## Option 2: Cloudflare R2 behind a Worker
 

@@ -49,7 +49,8 @@ the work moved to this public fork.
 
 The Pages site has to exist before anything can be deployed to it, and creating it needs an admin.
 Set `Settings`, `Pages`, `Build and deployment`, `Source` to `GitHub Actions` once, see
-`docs/PAGES.md` for the details and for the alternative with a personal access token.
+`docs/PAGES.md` for the details and for the alternative with a personal access token. That step is
+done for this repository, so a push to `main` is enough to deploy.
 
 ## Hosting the game data
 

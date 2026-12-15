@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grand-V Web - help</title>
+<meta name="description" content="How to host the game data for Grand-V Web, and how to fix the usual problems.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #020617; --card: rgba(15, 23, 42, .5); --border: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --accent: #34d399; --accent-strong: #10b981; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: 'Manrope', system-ui, sans-serif; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  .orb { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .28; pointer-events: none; z-index: 0; }
+  .orb-a { width: 400px; height: 400px; background: #0ea5e9; top: -140px; left: -120px; }
+  .wrap { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 24px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -.02em; font-size: 1.05rem; }
+  .brand img { width: 28px; height: 28px; }
+  nav { display: flex; gap: 6px; }
+  nav a { color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 500; padding: 8px 14px; border-radius: 999px; border: 1px solid transparent; transition: .18s ease; }
+  nav a:hover { color: var(--text); background: rgba(30, 41, 59, .55); border-color: var(--border); }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.9rem, 4.5vw, 2.7rem); letter-spacing: -.03em; margin: 34px 0 10px; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; letter-spacing: -.01em; margin: 0 0 12px; }
+  h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; margin: 22px 0 8px; color: #cbd5e1; }
+  .lede { color: var(--muted); max-width: 680px; margin: 0 0 26px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 26px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); margin-bottom: 18px; }
+  .card p { color: var(--muted); font-size: .93rem; }
+  .card p:last-child { margin-bottom: 0; }
+  ol, ul { color: var(--muted); font-size: .93rem; }
+  li { margin-bottom: 8px; }
+  li:last-child { margin-bottom: 0; }
+  strong { color: var(--text); font-weight: 600; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: .82rem; background: rgba(15, 23, 42, .8); border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; }
+  pre { background: rgba(2, 6, 23, .7); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: #cbd5e1; margin: 0 0 12px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding-left: 38px; margin-bottom: 14px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; background: rgba(16, 185, 129, .12); border: 1px solid rgba(16, 185, 129, .3); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: .78rem; display: flex; align-items: center; justify-content: center; }
+  .tag { font-family: 'JetBrains Mono', monospace; font-size: .72rem; border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  td, th { text-align: left; padding: 9px 10px; border-bottom: 1px solid rgba(30, 41, 59, .75); vertical-align: top; }
+  th { color: var(--text); font-weight: 600; }
+  td { color: var(--muted); }
+  td:first-child { font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: #cbd5e1; white-space: nowrap; }
+  footer { border-top: 1px solid var(--border); padding: 24px 0 44px; color: var(--muted); font-size: .86rem; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; }
+  .legal { font-size: .84rem; color: #64748b; border-top: 1px solid var(--border); margin-top: 10px; padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="orb orb-a"></div>
+<div class="wrap">
+  <header>
+    <div class="brand"><img src="assets/logo.svg" alt="">Grand-V Web</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="play/">Play</a>
+      <a href="setup.html">Data setup</a>
+      <a href="help.html">Help</a>
+    </nav>
+  </header>
+
+  <h1>Setup and troubleshooting</h1>
+  <p class="lede">
+    The site ships the engine and the client. The game data is served by a host you control, because
+    the data is roughly 21&nbsp;GB and is not something a static site can carry.
+  </p>
+
+  <div class="card">
+    <h2>Quick start</h2>
+    <ol class="steps">
+      <li>Get a data host that serves your own copy of the game data with range requests and CORS headers.</li>
+      <li>Open <a href="setup.html">Data setup</a>, paste the base URL, press <strong>Test connection</strong>.</li>
+      <li>Press <strong>Save and launch</strong>. The first start downloads a few hundred megabytes and is slow; later starts reuse the browser cache.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>What the data host has to look like</h2>
+    <pre>data/
+  manifest.json
+  bootset.json          (optional, speeds up the first load)
+  bootset_low.json      (optional)
+  common/...
+  x64/...</pre>
+    <p><code>manifest.json</code> is a small JSON file:</p>
+    <pre>{"version": "1791169379-5814", "files": [["common/...rpf", 12345678], ...]}</pre>
+    <p>
+      Every path in the manifest is fetched relative to the base URL, with a range request. The host
+      has to answer with <code>206 Partial Content</code> and <code>Content-Range</code>; a host that
+      ignores the range header and always sends the whole file still works, but the game then reads
+      gigabytes it does not need.
+    </p>
+    <p>
+      The upstream server also has a <code>POST /data/batch</code> endpoint that answers many small
+      reads in one response. Without it the client logs <code>prefetch failed</code> once and keeps
+      working with individual range requests.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Hosting options</h2>
+    <h3>Hugging Face dataset</h3>
+    <p>
+      Create a dataset repository, upload the contents of the data folder into it, and use
+      <code>https://huggingface.co/datasets/<you>/<dataset>/resolve/main/</code> as the base.
+      The CDN answers range requests and sends <code>Access-Control-Allow-Origin: *</code>, which is
+      exactly what the client needs. The dataset has to be public: a browser cannot sign in to a
+      private dataset, and putting a token in the page would leak it to every visitor.
+    </p>
+    <h3>Cloudflare R2 behind a Worker</h3>
+    <p>
+      Keeps the data private. The Worker serves the objects with CORS and range support, and can
+      require a shared secret in a header or query parameter. This is the recommended setup for a data
+      set you do not want to publish.
+    </p>
+    <h3>Your own machine</h3>
+    <p>
+      The client release ships <code>serve_local.py</code>. Put it next to the data folder, run it and
+      use <code>http://<lan-ip>:8000/data/</code> as the base. Fast, private, and it only works
+      from your own network.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Problems</h2>
+    <h3>The page reloads once and then works</h3>
+    <p>
+      That is the cross-origin isolation service worker: GitHub Pages does not send
+      <code>Cross-Origin-Opener-Policy</code> and <code>Cross-Origin-Embedder-Policy</code>, and the
+      engine needs <code>SharedArrayBuffer</code>. The service worker adds the headers and reloads the
+      page once. If it keeps reloading, the browser is blocking service workers: private windows and
+      some strict privacy settings do that.
+    </p>
+    <h3>Nothing happens after the loading screen</h3>
+    <p>
+      Check the data base on the <a href="setup.html">setup page</a>. A wrong URL usually shows up as a
+      failed <code>manifest.json</code> request in the browser console. Also check that the browser has
+      WebGPU enabled: the engine needs it, and there is no software fallback.
+    </p>
+    <h3>The game stops with a memory error</h3>
+    <p>
+      The engine needs a lot of memory. Close other tabs, and try the low memory profile by adding
+      <code>?low=1</code> to the URL. A discrete GPU with at least 4&nbsp;GB of VRAM is recommended.
+    </p>
+    <h3>It is very slow</h3>
+    <p>
+      The first load pulls roughly 580&nbsp;MB of boot data. A host with a warm cache and no rate
+      limits makes a large difference. Useful flags: <code>?fps=30</code> (half the frame budget),
+      <code>?low=1</code> (smaller textures), <code>?nohints=1</code> and <code>?nopack=1</code>
+      (diagnostic modes that reduce prefetching).
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Engine flags</h2>
+    <table>
+      <tr><th>Flag</th><th>Effect</th></tr>
+      <tr><td>?low=1</td><td>Low memory profile: smaller render targets and textures</td></tr>
+      <tr><td>?fps=30</td><td>Cap the frame rate at 30</td></tr>
+      <tr><td>?fps=0</td><td>Remove the frame cap (diagnostics)</td></tr>
+      <tr><td>?newgame=1</td><td>Start from the prologue instead of the newest save</td></tr>
+      <tr><td>?nocache=1</td><td>Skip the local cache of read blocks</td></tr>
+      <tr><td>?cores=N</td><td>Pretend the machine has N cores</td></tr>
+      <tr><td>?log=1</td><td>Send engine logs to the page (needs a log endpoint)</td></tr>
+      <tr><td>?nogpu</td><td>Run without the GPU worker (diagnostics)</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Where the code lives</h2>
+    <p>
+      The site, the patch script and the deployment workflow are in
+      <a href="https://github.com/NanoBotAgent/Grand-V-1">NanoBotAgent/Grand-V-1</a>. The browser client and
+      the compiled engine come from
+      <a href="https://github.com/caruno-git/playgta5-to-rust">caruno-git/playgta5-to-rust</a>, fetched
+      and verified during the build.
+    </p>
+    <p class="legal">
+      This project is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. It is a
+      technical port; you need your own legally obtained copy of the game, and the data host is yours to
+      run. No game content is published by this site.
+    </p>
+  </div>
+
+  <footer>
+    <span>Grand-V Web</span>
+    <span><a href="index.html">Home</a> &middot; <a href="setup.html">Data setup</a> &middot; <a href="play/">Play</a></span>
+  </footer>
+</div>
+</body>
+</html>

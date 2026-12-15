@@ -1,102 +1,72 @@
-# Grand-V
+# Grand-V Web
 
-**Launcher source:** [Rust source and build instructions](LauncherApp/rust/README.md). The launcher source is separate from the game assets.
+A browser port of Grand-V, the open source GTA V re-implementation, published as a static site
+on GitHub Pages.
 
-The macOS apps are locally signed but are not Developer ID signed or notarized; full macOS/Linux gameplay validation remains pending.
+This repository is a fork of [SebasKitten/Grand-V](https://github.com/SebasKitten/Grand-V). The
+native launcher of the upstream project is kept as it is, the browser port is added on top of it.
 
-GTA V in the browser
+The site contains the compiled engine, the browser client and a small landing page with a setup
+screen where the visitor points the game at their own data host. The game data itself is about
+21 GB, so it is not part of the deployment. You bring the data and you run the host.
 
-<p align="center"><img src="grand-logo-v2.png" alt="Grand-V logo" width="220"></p>
+## What is in here
 
-<img width="1920" height="1080" alt="Screenshot" src="https://github.com/user-attachments/assets/718e0547-abb1-4240-87b5-fa6bf06bf912" />
+```
+site/                 landing page, setup page, help page, cross-origin isolation worker
+scripts/patch-client.py  rewrites the upstream client so it works under a sub path
+scripts/fetch-client.sh  downloads and verifies the pinned upstream release
+scripts/hf_upload_data.py  uploads a data folder to a Hugging Face dataset
+docs/                 deeper notes, see below
+launcher/             notes about the native launcher, no code
+```
 
-Grand-V is a browser-based port of GTA V built on a reverse-engineered RAGE engine, converted to WebAssembly memory64 with shared-memory workers and WebGPU. The project builds on rea.
+The client and the engine are not committed here. The workflow downloads a pinned release of
+[caruno-git/playgta5-to-rust](https://github.com/caruno-git/playgta5-to-rust), verifies its
+SHA-256 checksum and patches it into the site. That keeps the repository small and makes every
+deployment reproducible.
 
-A major re-release is planned for Friday, 16 October.
+## Running it locally
 
-## Features
+```bash
+scripts/fetch-client.sh
+python3 scripts/patch-client.py --release-dir release/PlayGTA5-Rust-Web-2026.11.05 --site _site
+cp -R site/. _site/
+python3 -m http.server --directory _site 8000
+```
 
-- Web launcher with Story and Sandbox modes
-- Separate saves per mode
-- Graphics settings and controller / touch controls
-- Experimental multiplayer support
-- Frame rate limits: 24, 30, and 60 FPS and experimental 120 FPS.
+The page needs a secure context for the cross-origin isolation service worker, so `localhost` works
+but a plain LAN IP does not. Use a tunnel or a real host when testing from another machine.
 
-**ALL NEW WEB UI FOR USERFRIENDLINESS**
+## Deploying
 
-<img width="765" height="700" alt="Screenshot_20261016_182847" src="https://github.com/user-attachments/assets/22dad1b3-f9a9-4c44-97cf-0de24a4e6e71" />
+Push to `main`. The workflow in `.github/workflows/pages.yml` builds the site and deploys it to
+`https://nanobotagent.github.io/Grand-V-1/`.
 
+The deployment needs a public repository. Pages on a private repository needs a GitHub plan with
+Pages support, so the first attempt in the private mirror `NanoBotAgent/grand-v` was rejected and
+the work moved to this public fork.
 
+## Hosting the game data
 
+The data folder has to look like this:
 
-**USER FRIENDLY BACK END LAUNCHER TO HOST EVERYTHING OFFLINE FOR YOU TO USE!**
+```
+data/
+  manifest.json
+  bootset.json        (optional, speeds up the first load)
+  common/...
+  x64/...
+```
 
-<img width="808" height="777" alt="image" src="https://github.com/user-attachments/assets/9ae46729-0a8c-4aa8-8cd4-cfb37951e45d" />
+The host must answer range requests with `206 Partial Content` and send CORS headers. The upstream
+release ships `serve_local.py` for a quick local test, and `scripts/hf_upload_data.py` uploads a
+folder to a Hugging Face dataset, which is the easiest option that needs no server.
 
+Read `docs/DATA.md` for the full description and the other hosting options.
 
-## System Requirements
+## Legal
 
-### Desktop (Primary Target)
-
-| Component       | Minimum                          | Recommended                      |
-|-----------------|----------------------------------|----------------------------------|
-| CPU         | Modern 4-core processor          | —                                |
-| RAM         | 8 GB (low-memory mode)           | 16 GB or more                    |
-| Graphics    | WebGPU-compatible integrated or dedicated GPU with current drivers and browser hardware acceleration enabled | — |
-| Browser     | Up-to-date Chrome, Edge, or compatible Chromium browser with shared WebAssembly memory64 support | — |
-| OS          | Windows, macOS, or Linux         | Windows (most tested)            |
-
-Compatibility on macOS and Linux depends on GPU, drivers, and browser support.
-
-### Mobile
-
-Android and iOS support is experimental. Browser feature availability, memory constraints, and mobile GPU compatibility remain limiting factors.
-
-## Hosting & Setup
-
-The project is designed to be as simple as possible to run.
-
-- Local self-hosting — No certificate required.
-- LAN or website hosting — The launcher manages server startup, graphics options, and LAN configuration.
-- LAN HTTPS clients must install and trust the certificate generated by the launcher. This is not required when hosting as a standard HTTPS website.
-
-Client devices only need to open the host’s URL in a compatible browser. No separate game installation is required on each client.
-
-## Current Development Focus
-
-Active work is ongoing in the following areas:
-
-- Stability
-- Rendering
-- Audio
-- Streaming
-- Compatibility
-
-Please [report issues](https://github.com/SebasKitten/Grand-V/issues) with your device model, OS/browser versions, the type of bug, and steps to reproduce it.
-
-## Disclaimer & Copyright
-
-This project is provided for educational purposes only.  
-
-We do not supply, distribute, or host any game data, mirror files, or proprietary assets belonging to Rockstar Games or Take-Two Interactive. Users are solely responsible for obtaining any required game files through legitimate means.
-
-Grand Theft Auto V and all related trademarks, assets, and intellectual property are the property of their respective owners. This project is not affiliated with, endorsed by, or connected to Rockstar Games or Take-Two Interactive in any way.
-
-## Support the Project
-
-If you would like to support continued development, you can donate via the links below:
-
-- SOL: **2QGxB8mYXUKunA338wZBfK4c1ZFiW7BMwkELMUScu8PB**
-- BTC: **bc1qnqfnr93zvtujvvkmqpalvzqm64v32m38ug43sn**
-
-Thank you for your support.
-
-## Community
-
-Created and maintained by SebasKitten.
-
-Join the project channels to follow progress:
-
-- Telegram: [https://t.me/reGRANDTA](https://t.me/reGRANDTA)
-- Discord: [https://discord.gg/hrbcPjjZfj](https://discord.gg/hrbcPjjZfj)
-- X: [@Sebas_Kitten](https://x.com/Sebas_Kitten)
+This project is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. It is a
+technical port. You need your own legally obtained copy of the game, and no game content is
+published by this repository or by the deployed site. See `docs/LEGAL.md`.

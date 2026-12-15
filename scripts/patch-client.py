@@ -124,13 +124,45 @@ def patch_page(source: Path, target: Path) -> None:
 def patch_loader(source: Path, target: Path) -> None:
     text = source.read_text(encoding="utf-8")
     pairs = [
+        # The io worker reads the data manifest and the game files from this
+        # base. The page always sends the data base it picked (query string,
+        # saved setting or the site's own /data/ folder); the fallback is the
+        # upstream default, the data folder next to the page's origin.
         (
             "base: self.location.origin + '/data/',",
-            "base: m.dataBase || self.location.origin + '/',",
+            "base: m.dataBase || self.location.origin + '/data/',",
+            1,
+        ),
+        # The same base for the engine's own httpfs manifest fallback in
+        # game.js (it reads Module["dataBase"]).
+        (
+            "canvas: m.canvas,",
+            "canvas: m.canvas,\n\t\t\tdataBase: m.dataBase || self.location.origin + '/data/',",
             1,
         ),
     ]
     text = patch_text(text, pairs, "loader.js")
+    target.write_text(text, encoding="utf-8")
+
+
+def patch_game(source: Path, target: Path) -> None:
+    """Make the engine's httpfs manifest fallback use the data base.
+
+    game.js loads the file manifest of the data folder with a synchronous
+    request when the engine asks for it. Upstream that is always
+    <origin>/data/manifest.json, which is wrong when the data lives somewhere
+    else (a Hugging Face dataset, an R2 bucket). The data base is passed to
+    the engine module by loader.js as Module["dataBase"].
+    """
+    text = source.read_text(encoding="utf-8")
+    pairs = [
+        (
+            'x.open("GET",self.location.origin+"/data/manifest.json",false)',
+            'x.open("GET",(Module["dataBase"]||self.location.origin+"/data/")+"manifest.json",false)',
+            1,
+        ),
+    ]
+    text = patch_text(text, pairs, "game.js")
     target.write_text(text, encoding="utf-8")
 
 
@@ -187,6 +219,7 @@ def main() -> int:
     copy_build(build_source, site / BUILD_DIR)
     patch_page(client / "index.html", site / "play" / "index.html")
     patch_loader(build_source / "loader.js", site / BUILD_DIR / "loader.js")
+    patch_game(build_source / "game.js", site / BUILD_DIR / "game.js")
 
     support_source = release / "support"
     if support_source.is_dir():

@@ -34,6 +34,13 @@ Open:
 
 - The game data is not hosted yet. It has to come from the user's own legally obtained copy of the
   game, about 21 GB, uploaded to a host that supports range requests.
+- The Pages site does not exist yet, and the workflow can not create it on its own. Creating a
+  Pages site needs a token with repository admin rights, and the workflow `GITHUB_TOKEN` is refused
+  with `403 Resource not accessible by integration` by `POST /repos/NanoBotAgent/Grand-V-1/pages`
+  (run `49654298153`, commit `dac5c9e`). An admin has to set `Settings`, `Pages`,
+  `Build and deployment`, `Source` to `GitHub Actions` once, or store a personal access token with
+  the `repo` scope as the `PAGES_TOKEN` repository secret. The workflow now reports the status code
+  and the response body of that call in the job summary and in an error annotation.
 - The Pages site is not verified live yet. The first deployment in the public fork has to confirm that
   the engine loads from the sub path and that the data base can be pointed at an external host.
 - The native launcher of Grand-V is not included. The upstream repository ships a Rust launcher
